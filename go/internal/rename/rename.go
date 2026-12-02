@@ -47,6 +47,10 @@ func Run(dir string, cfg config.Config) (Stats, error) {
 }
 
 func renameOne(path string, cfg config.Config, stats *Stats) error {
+	if hasTargetName(path) {
+		return nil
+	}
+
 	taken, err := media.TakenDate(path, cfg)
 	if err != nil {
 		return err
@@ -72,4 +76,26 @@ func renameOne(path string, cfg config.Config, stats *Stats) error {
 	}
 	stats.Changed++
 	return nil
+}
+
+func hasTargetName(path string) bool {
+	name := fsutil.BaseWithoutExt(path)
+	if len(name) != len("20060102_150405") {
+		return false
+	}
+
+	for i, ch := range name {
+		switch i {
+		case 8:
+			if ch != '_' {
+				return false
+			}
+		default:
+			if ch < '0' || ch > '9' {
+				return false
+			}
+		}
+	}
+
+	return fsutil.ExtLower(path) != ""
 }
